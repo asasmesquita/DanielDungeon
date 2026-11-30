@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daniel Dungeon</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" width="640" height="400" tabindex="0" aria-label="Daniel Dungeon game canvas"></canvas>
+  <div id="touch-controls" aria-label="Touch controls">
+    <div class="dpad">
+      <button type="button" data-key="ArrowUp" class="up" aria-label="Up">&#9650;</button>
+      <button type="button" data-key="ArrowLeft" class="left" aria-label="Left">&#9664;</button>
+      <button type="button" data-key="ArrowRight" class="right" aria-label="Right">&#9654;</button>
+      <button type="button" data-key="ArrowDown" class="down" aria-label="Down">&#9660;</button>
+    </div>
+    <div class="actions">
+      <div class="answers">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+      </div>
+      <div class="main-actions">
+        <button type="button" data-key="f">Cast</button>
+        <button type="button" data-key="Enter">Enter</button>
+        <button type="button" data-key="m">Mute</button>
+      </div>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
