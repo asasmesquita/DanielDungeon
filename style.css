@@ -34,14 +34,14 @@ body {
 }
 
 #touch-controls button {
-  font: bold 18px monospace;
+  font: bold 15px monospace;
   color: #fff;
   background: rgba(255, 255, 255, 0.18);
   border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 10px;
-  min-width: 48px;
-  min-height: 48px;
-  padding: 0 10px;
+  border-radius: 8px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 8px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -51,8 +51,8 @@ body {
 
 .dpad {
   display: grid;
-  grid-template-columns: repeat(3, 56px);
-  grid-template-rows: repeat(3, 56px);
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
   gap: 4px;
 }
 

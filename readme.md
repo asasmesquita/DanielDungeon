@@ -8,7 +8,9 @@ Daniel is a brave hero. A queen and two princesses are locked in a cell deep ins
 
 ## How to play
 
-Open `index.html` in your browser (double click it). That's it. No install needed.
+👉 **[Play the game online](https://asasmesquita.github.io/DanielDungeon/)**
+
+Or run it locally: open `index.html` in your browser (double click it). That's it. No install needed.
 
 Press **Enter** on the title screen to start.
 
