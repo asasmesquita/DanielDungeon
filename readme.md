@@ -31,7 +31,7 @@ On a phone or tablet, use the on-screen buttons.
 
 - The dungeon is dark. You only see what Daniel sees, and the map fills in as you explore.
 - Find the **key**, then open the **cell door**.
-- Casting a spell shows a quiz question. You have 10 seconds. A right answer throws a fireball. A wrong answer or running out of time makes the spell fizzle, and the monsters get a free move.
+- Casting a spell shows a quiz question. You have 10 seconds. A right answer throws an EPSO bolt. A wrong answer or running out of time makes the spell fizzle, and the monsters get a free move.
 - If Daniel's health hits 0, press Enter to try again.
 - You win by reaching the queen after opening the door.
 

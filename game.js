@@ -680,7 +680,7 @@ function updateSpell(state, nowMs) {
     const m = fx.target;
     m.alive = false;
     state.monsters = state.monsters.filter(function (o) { return o !== m; });
-    addMessage(state, 'A bola de fogo derrota o ' + (MONSTER_NAMES_PT[m.type] || m.type) + '!');
+    addMessage(state, 'O EPSO bolt derrota o ' + (MONSTER_NAMES_PT[m.type] || m.type) + '!');
     playSound('monsterDefeated');
   } else {
     addMessage(state, fx.timedOut ? 'Tempo esgotado! O feitiço falhou.' : 'Resposta errada! O feitiço falhou.');
@@ -1190,7 +1190,7 @@ function createRenderer(canvas) {
       }
       drawCenteredText(ctx, 'FEITIÇO (F / Espaço)', cx, 82, 'bold 14px monospace', '#ffd23f');
       drawCenteredText(ctx, 'Com um monstro à vista, aperte F ou Espaço: surge uma pergunta.', cx, 215, '13px monospace', '#ffffff');
-      drawCenteredText(ctx, 'Responda em 10s com as teclas 1-5. Acertou: bola de fogo mata o monstro.', cx, 235, '13px monospace', '#ffffff');
+      drawCenteredText(ctx, 'Responda em 10s com as teclas 1-5. Acertou: EPSO bolt mata o monstro.', cx, 235, '13px monospace', '#ffffff');
       drawCenteredText(ctx, 'Errou ou o tempo acabou: o feitiço falha e os monstros agem.', cx, 255, '13px monospace', '#ff9a8a');
     }
     if (scene !== 4) drawCenteredText(ctx, caption, cx, 230, '14px monospace', '#ffffff');
@@ -1205,6 +1205,47 @@ function createRenderer(canvas) {
     );
   }
 
+  // Deterministic pseudo-random in [0,1) from an integer seed.
+  function fwRand(n) {
+    const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  }
+
+  // Looping fireworks: several staggered bursts that rise, explode and fade.
+  const FW_COLORS = ['#ff5a4d', '#ffd23f', '#9fe870', '#4fc3f7', '#ff7eb6', '#c58bff'];
+  function drawFireworks(timeMs) {
+    const w = canvas.width;
+    const LIFE = 1800;
+    for (let slot = 0; slot < 6; slot++) {
+      const shifted = timeMs + slot * 330;
+      const n = Math.floor(shifted / LIFE);
+      const p = (shifted % LIFE) / LIFE; // 0..1
+      const seed = n * 7 + slot * 13;
+      const x = 40 + fwRand(seed) * (w - 80);
+      const y = 40 + fwRand(seed + 1) * 150;
+      const color = FW_COLORS[Math.floor(fwRand(seed + 2) * FW_COLORS.length)];
+      if (p < 0.3) {
+        // Rocket rising from the bottom.
+        const ry = canvas.height - (canvas.height - y) * (p / 0.3);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, ry, 2, 6);
+      } else {
+        const e = (p - 0.3) / 0.7;
+        ctx.globalAlpha = 1 - e;
+        ctx.fillStyle = color;
+        const count = 18;
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2;
+          const r = e * 55;
+          const px = x + Math.cos(a) * r;
+          const py = y + Math.sin(a) * r + e * e * 20; // slight gravity
+          ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+
   function drawWin(timeMs) {
     const w = canvas.width;
     const cx = w / 2;
@@ -1212,6 +1253,7 @@ function createRenderer(canvas) {
     const S = 64;
     ctx.fillStyle = '#1a1030';
     ctx.fillRect(0, 0, w, canvas.height);
+    drawFireworks(timeMs);
     drawCenteredText(ctx, 'VITÓRIA!', cx, 60, 'bold 36px monospace', '#ffd23f');
     drawSprite(ctx, SPRITES.daniel, cx - 180, 130 + bob, S);
     drawSprite(ctx, SPRITES.princess, cx - 100, 130, S);
@@ -1344,8 +1386,33 @@ const MUSIC_BASS = [
 ];
 const MUSIC_LOOKAHEAD_S = 0.3;
 
+// Happy tune (C major, brisk) for the win screen.
+const HAPPY_LEAD = [
+  523, 659, 784, 1047, 784, 659, 784, 0, 698, 880, 1047, 1319, 1047, 880, 1047, 0,
+  784, 988, 1175, 1568, 1319, 1175, 1047, 0, 880, 1047, 1319, 1047, 784, 0, 1047, 0
+];
+const HAPPY_BASS = [
+  131, 0, 196, 0, 131, 0, 196, 0, 175, 0, 220, 0, 175, 0, 220, 0,
+  196, 0, 247, 0, 196, 0, 247, 0, 131, 0, 196, 0, 131, 0, 131, 0
+];
+// Sad tune (A minor, slow, descending) for the game over screen.
+const SAD_LEAD = [
+  659, 0, 0, 587, 523, 0, 0, 494, 440, 0, 0, 392, 330, 0, 0, 0,
+  349, 0, 0, 330, 294, 0, 0, 262, 247, 0, 0, 0, 220, 0, 0, 0
+];
+const SAD_BASS = [
+  110, 0, 0, 0, 110, 0, 0, 0, 87, 0, 0, 0, 87, 0, 0, 0,
+  73, 0, 0, 0, 73, 0, 0, 0, 82, 0, 0, 0, 55, 0, 0, 0
+];
+const MUSIC_TRACKS = {
+  entry: { lead: MUSIC_LEAD, bass: MUSIC_BASS, step: MUSIC_STEP_S, leadWave: 'square' },
+  win: { lead: HAPPY_LEAD, bass: HAPPY_BASS, step: 0.14, leadWave: 'square' },
+  lose: { lead: SAD_LEAD, bass: SAD_BASS, step: 0.3, leadWave: 'triangle' }
+};
+
 let musicStep = 0;
 let musicNextTime = 0;
+let musicPhase = null;
 
 function playMusicNote(freq, wave, gainValue, start, dur) {
   const osc = audioCtx.createOscillator();
@@ -1363,22 +1430,28 @@ function playMusicNote(freq, wave, gainValue, start, dur) {
 // Call every frame. Schedules upcoming notes while the entry screen is shown
 // (and sound is on); stops scheduling otherwise and restarts the loop later.
 function updateMusic(state) {
-  if (!audioCtx || muted || state.phase !== 'entry' ||
-      audioCtx.state !== 'running') {
+  const track = MUSIC_TRACKS[state.phase];
+  if (!audioCtx || muted || !track || audioCtx.state !== 'running') {
     musicNextTime = 0; // re-sync when the music resumes
+    musicPhase = null;
     return;
   }
   try {
     const now = audioCtx.currentTime;
+    if (musicPhase !== state.phase) {
+      musicPhase = state.phase;
+      musicNextTime = 0;
+    }
     if (musicNextTime < now) {
-      musicNextTime = now + 0.05;
+      // End screens start after the short victory/defeat jingle.
+      musicNextTime = now + (state.phase === 'entry' ? 0.05 : 1.0);
       musicStep = 0;
     }
     while (musicNextTime < now + MUSIC_LOOKAHEAD_S) {
-      const i = musicStep % MUSIC_LEAD.length;
-      if (MUSIC_LEAD[i]) playMusicNote(MUSIC_LEAD[i], 'square', 0.04, musicNextTime, MUSIC_STEP_S * 1.6);
-      if (MUSIC_BASS[i]) playMusicNote(MUSIC_BASS[i], 'triangle', 0.08, musicNextTime, MUSIC_STEP_S * 1.8);
-      musicNextTime += MUSIC_STEP_S;
+      const i = musicStep % track.lead.length;
+      if (track.lead[i]) playMusicNote(track.lead[i], track.leadWave, 0.04, musicNextTime, track.step * 1.6);
+      if (track.bass[i]) playMusicNote(track.bass[i], 'triangle', 0.08, musicNextTime, track.step * 1.8);
+      musicNextTime += track.step;
       musicStep += 1;
     }
   } catch (e) {
